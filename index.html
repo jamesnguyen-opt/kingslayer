@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optometry Lab | Lens transposition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f3;color:#123149;font:17px/1.55 system-ui}main{max-width:610px;margin:8vh auto;padding:24px}header,form{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header{color:#096860;font-size:14px;font-weight:700}h1{font:normal clamp(29px,7vw,43px) Georgia;margin:36px 0 12px}article{background:white;padding:6%;border-radius:18px;box-shadow:0 10px 34px #1536460d}h2{font:600 clamp(19px,5vw,30px) monospace;text-align:center;background:#e4f5ef;padding:22px 0;border-radius:10px;margin:0 0 24px}label{flex:1;min-width:65px;font-size:14px}input,button{font:inherit;font-size:17px;border:1px solid #a7baba;padding:12px 6px;border-radius:8px;width:100%;margin-top:6px}button{background:#08675f;color:white;cursor:pointer;border:none;font-weight:600}small{display:block;margin-top:20px;color:#476370}#result:empty{display:none}
+</style>
+<main><header>OPTOMETRY LAB <span id="score">0 / 0 correct</span></header>
+<h1>Lens transposition</h1><p>Switch to the opposite cylinder form. Use an axis from 1° to 180°.</p>
+<article><h2 id="rx"></h2>
+<form id="quiz"><label>Sphere (D)<input required type="number" step=".25"></label><label>Cyl (D)<input required type="number" step=".25"></label><label>Axis (°)<input required type="number" min="1" max="180"></label>
+<button>Check answer</button></form><p id="result" role="status"></p></article>
+<small>Synthetic examples for study only. Your score resets on reload.</small></main>
+<script>
+const get=id=>document.getElementById(id), form=get('quiz'), fields=[...form.querySelectorAll('input')]
+const power=n=>(n>0?'+':'')+n.toFixed(2)
+const format=([s,c,a])=>power(s)+' '+power(c)+' × '+String(a).padStart(3,'0')
+const transpose=([s,c,a])=>[s+c,-c,a>90?a-90:a+90]
+const random=n=>Math.floor(Math.random()*n)
+let question, graded=false, correct=0, total=0
+function next(){
+  question=[(random(41)-20)/4,(random(12)+1)*(random(2)?1:-1)/4,random(180)+1]
+  get('rx').textContent=format(question)
+  graded=false
+  form.reset()
+  fields.forEach(f=>f.disabled=false)
+  get('result').textContent=''
+  form.querySelector('button').textContent='Check answer'
+  fields[0].focus()
+}
+form.onsubmit=event=>{
+  event.preventDefault()
+  if(graded)return next()
+  const [s,c,a]=question, answer=transpose(question)
+  const right=fields.every((f,i)=>f.valueAsNumber===answer[i])
+  total++
+  if(right)correct++
+  get('score').textContent=correct+' / '+total+' correct'
+  get('result').textContent=(right?'Correct. ':'Answer  ')+format(answer)+'. Sphere = '+power(s)+' + ('+power(c)+') = '+power(s+c)+' D. Flip the cylinder sign and rotate the axis 90° to '+answer[2]+'°.'
+  graded=true
+  fields.forEach(f=>f.disabled=true)
+  form.querySelector('button').textContent='Next lens'
+}
+next()
+</script></html>
